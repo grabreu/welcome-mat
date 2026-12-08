@@ -17,3 +17,7 @@ dotnet format --verify-no-changes
 dotnet test
 docker build --tag welcome-mat-api .
 ```
+
+## Deploy
+
+A merge to `main` publishes the image to GHCR and deploys it to `prd`.
