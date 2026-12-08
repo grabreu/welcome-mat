@@ -11,3 +11,15 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  - package-ecosystem: "nuget"
+    directory: "/apps/api"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(api)"
+    groups:
+      nuget:
+        update-types:
+          - "minor"
+          - "patch"
