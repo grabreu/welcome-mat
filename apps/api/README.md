@@ -15,5 +15,5 @@ API reference: <http://localhost:5105>.
 ```bash
 dotnet format --verify-no-changes
 dotnet test
-docker build --tag welcomemat .
+docker build --tag welcome-mat-api .
 ```
