@@ -12,6 +12,12 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
 # Secrets
 .env
 .env.*

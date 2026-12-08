@@ -9,6 +9,7 @@ Passwordless sign-in and onboarding with ASP.NET Core Identity, JWT and a Flutte
 
 | Path       | What             | Stack    |
 | ---------- | ---------------- | -------- |
+| `apps/api` | Backend API      | .NET     |
 | `docs/adr` | Decision records | Markdown |
 
 ## Before you start
