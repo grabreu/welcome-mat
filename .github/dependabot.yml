@@ -23,3 +23,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  - package-ecosystem: "terraform"
+    directory: "/infra/envs/prd"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(infra)"

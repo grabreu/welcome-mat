@@ -7,10 +7,11 @@ Humans: see [README.md](README.md).
 
 Passwordless sign-in and onboarding with ASP.NET Core Identity, JWT and a Flutter client.
 
-| Path       | What             | Stack    |
-| ---------- | ---------------- | -------- |
-| `apps/api` | Backend API      | .NET     |
-| `docs/adr` | Decision records | Markdown |
+| Path       | What             | Stack     |
+| ---------- | ---------------- | --------- |
+| `apps/api` | Backend API      | .NET      |
+| `infra`    | Infrastructure   | Terraform |
+| `docs/adr` | Decision records | Markdown  |
 
 ## Before you start
 
