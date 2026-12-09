@@ -1,4 +1,4 @@
-name: api
+name: API Pipeline
 
 on:
   pull_request:
@@ -6,6 +6,9 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/reusable-dotnet-build.yml"
+      - ".github/workflows/reusable-ghcr-push.yml"
+      - ".github/workflows/reusable-aca-deploy.yml"
   push:
     branches:
       - main
@@ -13,6 +16,9 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/reusable-dotnet-build.yml"
+      - ".github/workflows/reusable-ghcr-push.yml"
+      - ".github/workflows/reusable-aca-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,96 +28,39 @@ concurrency:
   group: api-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  IMAGE: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
-
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: apps/api
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: apps/api/global.json
-
-      - name: Restore
-        run: dotnet restore
-
-      - name: Verify formatting
-        run: dotnet format --verify-no-changes --no-restore
-
-      - name: Build
-        run: dotnet build --configuration Release --no-restore
-
-      - name: Test
-        run: dotnet test --configuration Release --no-build
-
-      - name: Docker build
-        run: docker build --tag "$IMAGE" .
+    uses: ./.github/workflows/reusable-dotnet-build.yml
+    with:
+      working-directory: apps/api
+    permissions:
+      contents: read
 
   push-image:
     name: Push image
-    if: github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
-
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/reusable-ghcr-push.yml
+    with:
+      working-directory: apps/api
+      image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
     permissions:
       contents: read
       packages: write
 
-    defaults:
-      run:
-        working-directory: apps/api
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Docker build
-        run: docker build --tag "$IMAGE" .
-
-      - name: Log in to GHCR
-        env:
-          TOKEN: ${{ github.token }}
-        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-
-      - name: Push
-        run: docker push "$IMAGE"
-
   deploy-prd:
     name: Deploy prd
     needs: push-image
-    runs-on: ubuntu-latest
-    environment: prd
-
+    uses: ./.github/workflows/reusable-aca-deploy.yml
+    with:
+      environment: prd
+      app-name: ca-welcome-mat-api-prd-brs
+      resource-group: rg-welcome-mat-prd-brs
+      image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
     permissions:
       id-token: write
-
-    env:
-      APP_NAME: ca-welcome-mat-api-prd-brs
-      RESOURCE_GROUP: rg-welcome-mat-prd-brs
-
-    steps:
-      - name: Log in to Azure
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy
-        run: az containerapp update --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --image "$IMAGE" --output none
-
-      - name: Smoke test
-        run: |
-          fqdn=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --query properties.configuration.ingress.fqdn --output tsv)
-          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --max-time 60 "https://$fqdn/health/ready"
