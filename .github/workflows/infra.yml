@@ -27,9 +27,8 @@ concurrency:
 jobs:
   check:
     name: Check
+
     uses: ./.github/workflows/reusable-terraform-check.yml
     with:
       working-directory: infra/envs/prd
       terraform-version: "~1.17"
-    permissions:
-      contents: read
