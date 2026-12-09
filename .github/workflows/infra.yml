@@ -1,4 +1,4 @@
-name: infra
+name: Infra Pipeline
 
 on:
   pull_request:
@@ -25,23 +25,8 @@ concurrency:
 jobs:
   check:
     name: Check
-    runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: "~1.17"
-          terraform_wrapper: false
-
-      - name: Format
-        run: terraform fmt -check -recursive infra
-
-      - name: Init
-        run: terraform -chdir=infra/envs/prd init -backend=false -input=false
-
-      - name: Validate
-        run: terraform -chdir=infra/envs/prd validate
+    uses: grabreu/workflows/.github/workflows/terraform-check.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    with:
+      working-directory: infra/envs/prd
+      terraform-version: "~1.17"
