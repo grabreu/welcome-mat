@@ -6,7 +6,6 @@ on:
       - "infra/**"
       - "!infra/**/*.md"
       - ".github/workflows/infra.yml"
-      - ".github/workflows/reusable-terraform-check.yml"
   push:
     branches:
       - main
@@ -14,7 +13,6 @@ on:
       - "infra/**"
       - "!infra/**/*.md"
       - ".github/workflows/infra.yml"
-      - ".github/workflows/reusable-terraform-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +26,7 @@ jobs:
   check:
     name: Check
 
-    uses: ./.github/workflows/reusable-terraform-check.yml
+    uses: grabreu/workflows/.github/workflows/terraform-check.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
     with:
       working-directory: infra/envs/prd
       terraform-version: "~1.17"
