@@ -1,0 +1,35 @@
+name: Infra Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "!infra/**/*.md"
+      - ".github/workflows/infra.yml"
+      - ".github/workflows/reusable-terraform-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - "!infra/**/*.md"
+      - ".github/workflows/infra.yml"
+      - ".github/workflows/reusable-terraform-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/reusable-terraform-check.yml
+    with:
+      working-directory: infra/envs/prd
+      terraform-version: "~1.17"
+    permissions:
+      contents: read
