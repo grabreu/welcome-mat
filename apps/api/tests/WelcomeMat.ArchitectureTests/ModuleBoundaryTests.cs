@@ -23,7 +23,6 @@ public class ModuleBoundaryTests
             .Should()
             .NotDependOnAny(otherImplementations)
             .Because("modules talk to each other only through Contracts")
-            .WithoutRequiringPositiveResults()
             .Check(Solution.Architecture);
     }
 
