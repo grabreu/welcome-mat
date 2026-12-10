@@ -5,6 +5,42 @@ resource "azurerm_resource_group" "app" {
   tags = local.tags
 }
 
+resource "azurerm_user_assigned_identity" "api" {
+  name                = "id-${var.workload}-api-${local.suffix}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  tags = local.tags
+}
+
+resource "azapi_resource" "database" {
+  type      = "Microsoft.Sql/servers/databases@2023-08-01"
+  name      = "sqldb-${var.workload}"
+  parent_id = data.azurerm_mssql_server.cloud.id
+  location  = azurerm_resource_group.app.location
+
+  body = {
+    sku = {
+      name     = "GP_S_Gen5"
+      tier     = "GeneralPurpose"
+      family   = "Gen5"
+      capacity = 2
+    }
+    properties = {
+      maxSizeBytes                     = 34359738368
+      requestedBackupStorageRedundancy = "Local"
+      useFreeLimit                     = true
+      freeLimitExhaustionBehavior      = "AutoPause"
+    }
+  }
+
+  tags = local.tags
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "azurerm_container_app" "api" {
   name                         = "ca-${var.workload}-api-${local.suffix}"
   resource_group_name          = azurerm_resource_group.app.name
@@ -12,6 +48,11 @@ resource "azurerm_container_app" "api" {
 
   revision_mode         = "Single"
   workload_profile_name = "Consumption"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.api.id]
+  }
 
   ingress {
     external_enabled = true
@@ -36,6 +77,11 @@ resource "azurerm_container_app" "api" {
       env {
         name  = "ASPNETCORE_FORWARDEDHEADERS_ENABLED"
         value = "true"
+      }
+
+      env {
+        name  = "ConnectionStrings__Database"
+        value = "Server=tcp:${data.azurerm_mssql_server.cloud.fully_qualified_domain_name},1433;Database=${azapi_resource.database.name};Authentication=Active Directory Managed Identity;User Id=${azurerm_user_assigned_identity.api.client_id};Encrypt=True;Connect Timeout=60"
       }
 
       liveness_probe {

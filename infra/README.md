@@ -6,13 +6,15 @@ Run the commands from the repository root.
 
 ## Resources
 
-| Resource            | Name                                                           |
-| ------------------- | -------------------------------------------------------------- |
-| Resource group      | `rg-welcome-mat-prd-brs`                                       |
-| Container App       | `ca-welcome-mat-api-prd-brs`                                   |
-| Deploy identity     | `id-welcome-mat-cd-prd-brs`                                    |
-| Managed certificate | `cert-welcome-mat-api-prd-brs` (in the shared environment)     |
-| DNS records         | `api.welcome-mat` and `asuid.api.welcome-mat` on `grabreu.dev` |
+| Resource                  | Name                                                           |
+| ------------------------- | -------------------------------------------------------------- |
+| Resource group            | `rg-welcome-mat-prd-brs`                                       |
+| Container App             | `ca-welcome-mat-api-prd-brs`                                   |
+| Deploy identity           | `id-welcome-mat-cd-prd-brs`                                    |
+| Managed certificate       | `cert-welcome-mat-api-prd-brs` (in the shared environment)     |
+| DNS records               | `api.welcome-mat` and `asuid.api.welcome-mat` on `grabreu.dev` |
+| API identity              | `id-welcome-mat-api-prd-brs`                                   |
+| SQL database (free offer) | `sqldb-welcome-mat` (on the shared server)                     |
 
 ## Usage
 
@@ -32,6 +34,7 @@ terraform -chdir=infra/envs/prd apply
 
 Not managed by Terraform:
 
+- Database user for the API identity, once after the database is created ([runbook](../docs/runbooks/create-database-user.md)).
 - Cloudflare API token with `DNS: Edit` and `Zone: Read` on `grabreu.dev`.
 - `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` secrets in the `prd` environment, used by the deploy job.
 - Certificate binding, once after the certificate is created ([provider issue](https://github.com/hashicorp/terraform-provider-azurerm/issues/27362)):
