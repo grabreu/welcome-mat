@@ -80,7 +80,7 @@ resource "azurerm_container_app" "api" {
       }
 
       env {
-        name  = "ConnectionStrings__Database"
+        name  = "ConnectionStrings__SqlServer"
         value = "Server=tcp:${data.azurerm_mssql_server.cloud.fully_qualified_domain_name},1433;Database=${azapi_resource.database.name};Authentication=Active Directory Managed Identity;User Id=${azurerm_user_assigned_identity.api.client_id};Encrypt=True;Connect Timeout=60"
       }
 
