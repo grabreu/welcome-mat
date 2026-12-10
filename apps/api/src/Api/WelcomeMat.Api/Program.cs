@@ -1,0 +1,36 @@
+using Serilog;
+using WelcomeMat.Api;
+using WelcomeMat.Modules.Identity;
+using WelcomeMat.Modules.Notifications;
+using WelcomeMat.Modules.Profiles;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services));
+
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks();
+builder.Services.AddApiDocumentation();
+
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.AddIdentityModule();
+builder.AddProfilesModule();
+builder.AddNotificationsModule();
+
+var app = builder.Build();
+
+app.UseRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.MapApiDocumentation();
+app.MapHealthEndpoints();
+
+app.MapIdentityModule();
+app.MapProfilesModule();
+app.MapNotificationsModule();
+
+await app.RunAsync();
