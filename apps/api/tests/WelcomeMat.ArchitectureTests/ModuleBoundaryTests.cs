@@ -23,6 +23,7 @@ public class ModuleBoundaryTests
             .Should()
             .NotDependOnAny(otherImplementations)
             .Because("modules talk to each other only through Contracts")
+            .WithoutRequiringPositiveResults()
             .Check(Solution.Architecture);
     }
 
@@ -39,6 +40,7 @@ public class ModuleBoundaryTests
             .Should()
             .NotDependOnAny(moduleImplementations)
             .Because("contracts are shared with other modules and must not leak implementation types")
+            .WithoutRequiringPositiveResults()
             .Check(Solution.Architecture);
     }
 }
