@@ -1,8 +1,32 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/WelcomeMat.Api/WelcomeMat.Api.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path=".dockerignore" />
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Dockerfile" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/WelcomeMat.Api/WelcomeMat.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/WelcomeMat.Modules.Identity.Contracts/WelcomeMat.Modules.Identity.Contracts.csproj" Id="71f5d550-2e6a-4970-98ad-ae641e520022" />
+    <Project Path="src/Modules/Identity/WelcomeMat.Modules.Identity/WelcomeMat.Modules.Identity.csproj" Id="edc6f67f-510e-46cc-85dd-73e8f1cc40c0" />
+  </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/WelcomeMat.Modules.Notifications/WelcomeMat.Modules.Notifications.csproj" Id="9900bf53-938d-4b02-985d-e35be6a8c789" />
+  </Folder>
+  <Folder Name="/src/Modules/Profiles/">
+    <Project Path="src/Modules/Profiles/WelcomeMat.Modules.Profiles.Contracts/WelcomeMat.Modules.Profiles.Contracts.csproj" Id="0d52a781-ca9d-4b24-a36d-bc6638d7d6d5" />
+    <Project Path="src/Modules/Profiles/WelcomeMat.Modules.Profiles/WelcomeMat.Modules.Profiles.csproj" Id="3cf85692-f3e4-467c-8c9e-a87e6407de96" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/WelcomeMat.Api.Tests/WelcomeMat.Api.Tests.csproj" />
+    <Project Path="tests/WelcomeMat.ArchitectureTests/WelcomeMat.ArchitectureTests.csproj" Id="52b521e6-14be-470f-9560-992cdba5462d" />
+    <Project Path="tests/WelcomeMat.IntegrationTests/WelcomeMat.IntegrationTests.csproj" Id="9e98ad30-97d3-4e32-9c0d-5326feeaacc9" />
+    <Project Path="tests/WelcomeMat.UnitTests/WelcomeMat.UnitTests.csproj" Id="0022be84-d1c9-4d68-beae-10b59e9421cd" />
   </Folder>
 </Solution>

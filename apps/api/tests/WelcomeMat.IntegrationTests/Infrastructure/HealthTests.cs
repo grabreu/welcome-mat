@@ -1,9 +1,10 @@
 using System.Net;
 using Shouldly;
+using WelcomeMat.IntegrationTests.TestSupport;
 
-namespace WelcomeMat.Api.Tests.Integration.Infrastructure;
+namespace WelcomeMat.IntegrationTests.Infrastructure;
 
-[Collection(nameof(IntegrationTests))]
+[Collection(nameof(IntegrationCollectionFixture))]
 public class HealthTests(CustomWebApplicationFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();

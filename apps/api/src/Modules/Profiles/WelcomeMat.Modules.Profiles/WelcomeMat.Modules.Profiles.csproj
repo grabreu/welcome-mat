@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WelcomeMat.Modules.Profiles.Contracts\WelcomeMat.Modules.Profiles.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
