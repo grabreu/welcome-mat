@@ -10,14 +10,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Shouldly" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Modules\Identity\WelcomeMat.Modules.Identity\WelcomeMat.Modules.Identity.csproj" />
-    <ProjectReference Include="..\..\src\Modules\Notifications\WelcomeMat.Modules.Notifications\WelcomeMat.Modules.Notifications.csproj" />
-    <ProjectReference Include="..\..\src\Modules\Profiles\WelcomeMat.Modules.Profiles\WelcomeMat.Modules.Profiles.csproj" />
+    <ProjectReference Include="..\..\src\Modules\**\WelcomeMat.Modules.*.csproj" />
   </ItemGroup>
 
   <ItemGroup>
