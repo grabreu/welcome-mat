@@ -15,6 +15,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
 
 builder.AddIdentityModule();
 builder.AddProfilesModule();
