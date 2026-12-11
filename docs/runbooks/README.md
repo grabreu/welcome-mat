@@ -2,6 +2,9 @@
 
 Step-by-step procedures. One file per procedure, starting from [`template.md`](template.md).
 
-| Runbook                                            | When to use                         |
-| -------------------------------------------------- | ----------------------------------- |
-| [create-database-user.md](create-database-user.md) | Once, after the database is created |
+| Runbook                                                    | When to use                                |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| [create-cloudflare-token.md](create-cloudflare-token.md)   | Before the first apply                     |
+| [create-database-user.md](create-database-user.md)         | Once, after the database is created        |
+| [bind-certificate.md](bind-certificate.md)                 | Once, after the certificate is created     |
+| [configure-deploy-secrets.md](configure-deploy-secrets.md) | Once, after the deploy identity is created |
