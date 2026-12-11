@@ -4,22 +4,34 @@ Requires the .NET 11 SDK and Docker. Run the commands from `apps/api`.
 
 ## Run
 
-Copy `.env.example` to `.env` and set the password. Once, store the connection string with it:
+Once: copy `.env.example` to `.env`, set the password, and store the connection string with it:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=127.0.0.1;Database=WelcomeMat;User Id=sa;Password=<password>;TrustServerCertificate=True" -p src/Api/WelcomeMat.Api
+dotnet tool restore
 ```
 
 Then:
 
 ```bash
 docker compose up -d --wait
-dotnet tool restore
 dotnet ef database update -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
 dotnet run --project src/Api/WelcomeMat.Api
 ```
 
-API reference: <http://localhost:5105>.
+API reference: <http://localhost:5105>. E-mails sent locally: <http://localhost:8025>.
+
+## Migrations
+
+```bash
+dotnet ef migrations add <Name> -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+```
+
+## Dependencies
+
+```bash
+dotnet dotnet-outdated --version-lock Major --upgrade
+```
 
 ## Checks
 
