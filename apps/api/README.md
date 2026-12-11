@@ -21,24 +21,19 @@ dotnet run --project src/Api/WelcomeMat.Api
 
 API reference: <http://localhost:5105>. E-mails sent locally: <http://localhost:8025>.
 
-## Migrations
+## Commands
 
 ```bash
-dotnet ef migrations add <Name> -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
-```
-
-## Dependencies
-
-```bash
-dotnet dotnet-outdated --version-lock Major --upgrade
-```
-
-## Checks
-
-```bash
+# checks
 dotnet format --verify-no-changes
 dotnet test
 docker build --tag welcome-mat-api .
+
+# new migration
+dotnet ef migrations add <Name> -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+
+# update packages without major bumps
+dotnet dotnet-outdated --version-lock Major --upgrade
 ```
 
 ## Deploy

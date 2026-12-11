@@ -8,6 +8,8 @@ Passwordless sign-in and onboarding with ASP.NET Core Identity, JWT and a Flutte
 
 API: <https://api.welcome-mat.grabreu.dev>
 
+Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
+
 ## Architecture
 
 ```mermaid
@@ -22,8 +24,6 @@ flowchart LR
 | --------- | --------- | ---------------------- |
 | API       | .NET      | [`apps/api`](apps/api) |
 | Infra     | Terraform | [`infra`](infra)       |
-
-Decisions are recorded in [`docs/adr`](docs/adr).
 
 ## License
 
