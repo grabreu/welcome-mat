@@ -1,12 +1,12 @@
 terraform {
   required_version = "~> 1.17"
 
-  cloud {
-    organization = "grabreu"
-
-    workspaces {
-      name = "welcome-mat-prd"
-    }
+  backend "azurerm" {
+    storage_account_name = "stgrabreutfstateprdbrs"
+    container_name       = "tfstate"
+    key                  = "welcome-mat-prd.tfstate"
+    use_azuread_auth     = true
+    use_cli              = true
   }
 
   required_providers {
