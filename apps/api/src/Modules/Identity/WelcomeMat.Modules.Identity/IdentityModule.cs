@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -5,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WelcomeMat.Modules.Identity.Domain;
+using WelcomeMat.Modules.Identity.Features;
 using WelcomeMat.Modules.Identity.Persistence;
 
 namespace WelcomeMat.Modules.Identity;
@@ -28,8 +31,12 @@ public static class IdentityModule
         return builder;
     }
 
-    public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder api)
+    public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder app)
     {
-        return api;
+        var group = app.MapGroup("/identity").WithTags("Identity");
+
+        group.MapStartEmailSignInEndpoint();
+
+        return app;
     }
 }
