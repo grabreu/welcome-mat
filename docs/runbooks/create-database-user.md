@@ -1,8 +1,8 @@
-# Create the API database user
+# Create the database users
 
 > **Status:** tested on 2026-12-13
 
-Once, after `terraform apply` creates the database. Terraform cannot create users inside a database. Run it signed in as the SQL Server administrator.
+Once, after `terraform apply` creates the database. Terraform cannot create users inside a database. The API identity reads and writes data; the deploy identity also changes the schema, to apply migrations. Run it signed in as the SQL Server administrator.
 
 ## Steps
 
@@ -21,6 +21,11 @@ Once, after `terraform apply` creates the database. Terraform cannot create user
    CREATE USER [id-welcome-mat-api-prd-brs] FROM EXTERNAL PROVIDER;
    ALTER ROLE db_datareader ADD MEMBER [id-welcome-mat-api-prd-brs];
    ALTER ROLE db_datawriter ADD MEMBER [id-welcome-mat-api-prd-brs];
+
+   CREATE USER [id-welcome-mat-cd-prd-brs] FROM EXTERNAL PROVIDER;
+   ALTER ROLE db_ddladmin ADD MEMBER [id-welcome-mat-cd-prd-brs];
+   ALTER ROLE db_datareader ADD MEMBER [id-welcome-mat-cd-prd-brs];
+   ALTER ROLE db_datawriter ADD MEMBER [id-welcome-mat-cd-prd-brs];
    ```
 
 4. Remove the rule:
