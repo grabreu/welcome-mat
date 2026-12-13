@@ -15,6 +15,7 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 ```mermaid
 flowchart LR
   client((Client)) -->|HTTPS| api[API<br/>.NET<br/>Azure Container Apps]
+  api -->|managed identity| sql[(Azure SQL Database)]
   ci[GitHub Actions] -->|image| ghcr[(GHCR)]
   ghcr --> api
   ci -->|OIDC| api
