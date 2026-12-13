@@ -1,6 +1,6 @@
 # Create the API database user
 
-> **Status:** draft
+> **Status:** tested on 2026-12-13
 
 Once, after `terraform apply` creates the database. Terraform cannot create users inside a database. Run it signed in as the SQL Server administrator.
 
