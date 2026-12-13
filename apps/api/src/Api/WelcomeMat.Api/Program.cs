@@ -1,5 +1,6 @@
 using Serilog;
 using WelcomeMat.Api;
+using WelcomeMat.Api.Behaviors;
 using WelcomeMat.Modules.Identity;
 using WelcomeMat.Modules.Notifications;
 using WelcomeMat.Modules.Profiles;
@@ -15,7 +16,11 @@ builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(ValidationBehavior<,>)];
+});
 
 builder.AddIdentityModule();
 builder.AddProfilesModule();

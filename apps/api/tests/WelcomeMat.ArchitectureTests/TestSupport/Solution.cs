@@ -22,17 +22,17 @@ public static class Solution
         .Where(a => a.Name.EndsWith(".Contracts", StringComparison.Ordinal))
         .OrderBy(a => a.Name, StringComparer.Ordinal)];
 
-    public static Assembly Get(string name) => Architecture.Assemblies.Single(a => a.Name == name);
+    public static Assembly Get(string name)
+    {
+        return Architecture.Assemblies.Single(a => a.Name == name);
+    }
 
     public static IObjectProvider<IType> TypesIn(string description, IEnumerable<Assembly> assemblies)
     {
         var list = assemblies.ToArray();
 
-        if (list.Length == 0)
-        {
-            throw new InvalidOperationException($"'{description}' has no assemblies; the rule would pass without checking anything.");
-        }
-
-        return Types().That().ResideInAssembly(list[0], list[1..]).As(description);
+        return list.Length == 0
+            ? throw new InvalidOperationException($"'{description}' has no assemblies; the rule would pass without checking anything.")
+            : (IObjectProvider<IType>)Types().That().ResideInAssembly(list[0], list[1..]).As(description);
     }
 }

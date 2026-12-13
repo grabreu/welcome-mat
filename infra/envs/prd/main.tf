@@ -41,6 +41,14 @@ resource "azapi_resource" "database" {
   }
 }
 
+resource "azurerm_role_assignment" "api_resend" {
+  principal_id   = azurerm_user_assigned_identity.api.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-resend-api-key"
+}
+
 resource "azurerm_container_app" "api" {
   name                         = "ca-${var.workload}-api-${local.suffix}"
   resource_group_name          = azurerm_resource_group.app.name
@@ -52,6 +60,12 @@ resource "azurerm_container_app" "api" {
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.api.id]
+  }
+
+  secret {
+    name                = "resend-api-key"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-resend-api-key"
+    identity            = azurerm_user_assigned_identity.api.id
   }
 
   ingress {
@@ -84,6 +98,26 @@ resource "azurerm_container_app" "api" {
         value = "Server=tcp:${data.azurerm_mssql_server.cloud.fully_qualified_domain_name},1433;Database=${azapi_resource.database.name};Authentication=Active Directory Managed Identity;User Id=${azurerm_user_assigned_identity.api.client_id};Encrypt=True;Connect Timeout=60"
       }
 
+      env {
+        name  = "Modules__Notifications__Email__Host"
+        value = "smtp.resend.com"
+      }
+
+      env {
+        name  = "Modules__Notifications__Email__FromAddress"
+        value = "${var.workload}@mail.grabreu.dev"
+      }
+
+      env {
+        name  = "Modules__Notifications__Email__Username"
+        value = "resend"
+      }
+
+      env {
+        name        = "Modules__Notifications__Email__Password"
+        secret_name = "resend-api-key"
+      }
+
       liveness_probe {
         transport = "HTTP"
         port      = 8080
@@ -103,6 +137,8 @@ resource "azurerm_container_app" "api" {
   }
 
   tags = local.tags
+
+  depends_on = [azurerm_role_assignment.api_resend]
 }
 
 resource "cloudflare_dns_record" "api" {

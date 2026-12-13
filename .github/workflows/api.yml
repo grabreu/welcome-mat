@@ -6,6 +6,8 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/ef-bundle.yml"
+      - ".github/workflows/azuresql-migrate.yml"
   push:
     branches:
       - main
@@ -13,6 +15,8 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/ef-bundle.yml"
+      - ".github/workflows/azuresql-migrate.yml"
   workflow_dispatch:
 
 permissions:
@@ -43,9 +47,38 @@ jobs:
       working-directory: apps/api
       image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
 
+  build-bundle:
+    name: Build bundle
+    if: github.ref == 'refs/heads/main'
+    needs: build
+
+    uses: ./.github/workflows/ef-bundle.yml
+    with:
+      working-directory: apps/api
+      project: src/Modules/Identity/WelcomeMat.Modules.Identity
+      startup-project: src/Api/WelcomeMat.Api
+      artifact-name: efbundle
+
+  migrate-prd:
+    name: Migrate prd
+    needs: [push-image, build-bundle]
+    permissions:
+      id-token: write
+
+    uses: ./.github/workflows/azuresql-migrate.yml
+    with:
+      environment: prd
+      artifact-name: efbundle
+      server: sql-grabreu-prd-brs.database.windows.net
+      database: sqldb-welcome-mat
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
   deploy-prd:
     name: Deploy prd
-    needs: push-image
+    needs: [push-image, migrate-prd]
     permissions:
       id-token: write
 

@@ -3,7 +3,10 @@ using FluentValidation;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
+using WelcomeMat.Modules.Identity.Contracts.Events;
+using WelcomeMat.Modules.Identity.Domain;
 
 namespace WelcomeMat.Modules.Identity.Features;
 
@@ -20,10 +23,34 @@ public class StartEmailSignInValidator : AbstractValidator<StartEmailSignInComma
     }
 }
 
-public class StartEmailSignInHandler : ICommandHandler<StartEmailSignInCommand, Result>
+public class StartEmailSignInHandler(UserManager<ApplicationUser> userManager, IPublisher publisher) : ICommandHandler<StartEmailSignInCommand, Result>
 {
+    public const string Purpose = "EmailSignIn";
+
     public async ValueTask<Result> Handle(StartEmailSignInCommand command, CancellationToken cancellationToken)
     {
+        var user = await userManager.FindByEmailAsync(command.Email);
+
+        if (user is null)
+        {
+            user = new ApplicationUser
+            {
+                UserName = command.Email,
+                Email = command.Email
+            };
+
+            var createResult = await userManager.CreateAsync(user);
+
+            if (!createResult.Succeeded)
+            {
+                return createResult.ToErrors();
+            }
+        }
+
+        var code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, Purpose);
+
+        await publisher.Publish(new EmailSignInStartedEvent(user.Email!, code), cancellationToken);
+
         return Result.Success();
     }
 }
@@ -36,8 +63,9 @@ public static class StartEmailSignInEndpoint
             .MapPost("/sign-in/email/start", HandleAsync)
             .WithName("StartEmailSignIn")
             .WithSummary("Start Email Sign-In")
-            .WithDescription("Starts the email sign-in process by sending a sign-in link to the user's email address.")
+            .WithDescription("Starts the email sign-in process by sending a sign-in code to the user's email address.")
             .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
             .AllowAnonymous();
     }
 
@@ -49,3 +77,12 @@ public static class StartEmailSignInEndpoint
 }
 
 public record StartEmailSignInRequest(string Email);
+
+public static class IdentityResultExtensions
+{
+    public static ErrorList ToErrors(this IdentityResult identity)
+    {
+        var errors = identity.Errors.Select(error => Result.Invalid(error.Code, error.Description)).ToList();
+        return new ErrorList(errors.Count > 0 ? errors : [Result.Failure("Identity operation failed.")]);
+    }
+}

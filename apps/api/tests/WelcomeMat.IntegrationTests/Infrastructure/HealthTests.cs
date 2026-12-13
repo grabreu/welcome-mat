@@ -4,8 +4,7 @@ using WelcomeMat.IntegrationTests.TestSupport;
 
 namespace WelcomeMat.IntegrationTests.Infrastructure;
 
-[Collection(nameof(IntegrationCollectionFixture))]
-public class HealthTests(CustomWebApplicationFactory factory)
+public class HealthTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
 

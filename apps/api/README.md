@@ -38,4 +38,4 @@ dotnet dotnet-outdated --version-lock Major --upgrade
 
 ## Deploy
 
-A merge to `main` publishes the image to GHCR and deploys it to `prd`.
+A merge to `main` publishes the image to GHCR, applies the database migrations and deploys the image to `prd`.

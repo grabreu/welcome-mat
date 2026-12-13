@@ -1,5 +1,7 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -24,9 +26,14 @@ public static class IdentityModule
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, AppIdentityDbContext.Schema)
                 .EnableRetryOnFailure()));
 
+        services.AddDataProtection();
+
         services
             .AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
-            .AddEntityFrameworkStores<AppIdentityDbContext>();
+            .AddEntityFrameworkStores<AppIdentityDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.AddScoped<IValidator<StartEmailSignInCommand>, StartEmailSignInValidator>();
 
         return builder;
     }
