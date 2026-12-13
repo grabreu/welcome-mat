@@ -22,8 +22,8 @@ public static class NotificationsModule
         return builder;
     }
 
-    public static IEndpointRouteBuilder MapNotificationsModule(this IEndpointRouteBuilder api)
+    public static IEndpointRouteBuilder MapNotificationsModule(this IEndpointRouteBuilder app)
     {
-        return api;
+        return app;
     }
 }

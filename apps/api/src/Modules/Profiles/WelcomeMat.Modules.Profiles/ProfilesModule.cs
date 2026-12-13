@@ -10,8 +10,8 @@ public static class ProfilesModule
         return builder;
     }
 
-    public static IEndpointRouteBuilder MapProfilesModule(this IEndpointRouteBuilder api)
+    public static IEndpointRouteBuilder MapProfilesModule(this IEndpointRouteBuilder app)
     {
-        return api;
+        return app;
     }
 }

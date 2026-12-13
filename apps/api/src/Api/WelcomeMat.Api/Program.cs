@@ -1,5 +1,6 @@
 using Serilog;
 using WelcomeMat.Api;
+using WelcomeMat.Api.Behaviors;
 using WelcomeMat.Modules.Identity;
 using WelcomeMat.Modules.Notifications;
 using WelcomeMat.Modules.Profiles;
@@ -11,11 +12,16 @@ builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Services(services));
 
 builder.Services.AddProblemDetails();
+builder.Services.AddRateLimiting();
 builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(ValidationBehavior<,>)];
+});
 
 builder.AddIdentityModule();
 builder.AddProfilesModule();
@@ -26,6 +32,7 @@ var app = builder.Build();
 app.UseRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRateLimiter();
 
 app.MapApiDocumentation();
 app.MapHealthEndpoints();
