@@ -66,7 +66,9 @@ public static class StartEmailSignInEndpoint
             .WithDescription("Starts the email sign-in process by sending a sign-in code to the user's email address.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
-            .AllowAnonymous();
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .AllowAnonymous()
+            .RequireRateLimiting(IdentityModule.EmailSendingRateLimitPolicy);
     }
 
     private static ValueTask<IResult> HandleAsync(StartEmailSignInRequest request, ISender sender, CancellationToken cancellationToken)

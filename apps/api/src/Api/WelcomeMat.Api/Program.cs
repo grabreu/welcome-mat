@@ -12,6 +12,7 @@ builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Services(services));
 
 builder.Services.AddProblemDetails();
+builder.Services.AddRateLimiting();
 builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
 
@@ -31,6 +32,7 @@ var app = builder.Build();
 app.UseRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRateLimiter();
 
 app.MapApiDocumentation();
 app.MapHealthEndpoints();
