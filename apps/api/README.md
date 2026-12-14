@@ -4,10 +4,11 @@ Requires the .NET 11 SDK and Docker. Run the commands from `apps/api`.
 
 ## Run
 
-Once: copy `.env.example` to `.env`, set the password, and store the connection string with it:
+Once: copy `.env.example` to `.env`, set the password, and store the connection string with it, along with a JWT signing key:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=127.0.0.1;Database=WelcomeMat;User Id=sa;Password=<password>;TrustServerCertificate=True" -p src/Api/WelcomeMat.Api
+dotnet user-secrets set "Modules:Identity:Jwt:SigningKey" "<random string, 32+ characters>" -p src/Api/WelcomeMat.Api
 dotnet tool restore
 ```
 

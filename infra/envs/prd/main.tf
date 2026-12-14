@@ -41,6 +41,14 @@ resource "azapi_resource" "database" {
   }
 }
 
+resource "azurerm_role_assignment" "api_jwt" {
+  principal_id   = azurerm_user_assigned_identity.api.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-jwt-signing-key"
+}
+
 resource "azurerm_role_assignment" "api_resend" {
   principal_id   = azurerm_user_assigned_identity.api.principal_id
   principal_type = "ServicePrincipal"
@@ -60,6 +68,12 @@ resource "azurerm_container_app" "api" {
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.api.id]
+  }
+
+  secret {
+    name                = "jwt-signing-key"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-jwt-signing-key"
+    identity            = azurerm_user_assigned_identity.api.id
   }
 
   secret {
@@ -96,6 +110,11 @@ resource "azurerm_container_app" "api" {
       env {
         name  = "ConnectionStrings__SqlServer"
         value = "Server=tcp:${data.azurerm_mssql_server.cloud.fully_qualified_domain_name},1433;Database=${azapi_resource.database.name};Authentication=Active Directory Managed Identity;User Id=${azurerm_user_assigned_identity.api.client_id};Encrypt=True;Connect Timeout=60"
+      }
+
+      env {
+        name        = "Modules__Identity__Jwt__SigningKey"
+        secret_name = "jwt-signing-key"
       }
 
       env {
@@ -138,7 +157,7 @@ resource "azurerm_container_app" "api" {
 
   tags = local.tags
 
-  depends_on = [azurerm_role_assignment.api_resend]
+  depends_on = [azurerm_role_assignment.api_jwt, azurerm_role_assignment.api_resend]
 }
 
 resource "cloudflare_dns_record" "api" {

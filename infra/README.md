@@ -2,7 +2,7 @@
 
 Infrastructure for welcome-mat. It runs on the shared environment from [cloud](https://github.com/grabreu/cloud).
 
-Requires Terraform `~> 1.17`, the Azure CLI, access to the [state storage](https://github.com/grabreu/cloud/blob/main/docs/runbooks/create-state-storage.md), a [Cloudflare token](../docs/runbooks/create-cloudflare-token.md) and the [Resend API key secret](../docs/runbooks/create-resend-api-key.md). Run the commands from the repository root.
+Requires Terraform `~> 1.17`, the Azure CLI, access to the [state storage](https://github.com/grabreu/cloud/blob/main/docs/runbooks/create-state-storage.md), a [Cloudflare token](../docs/runbooks/create-cloudflare-token.md), the [Resend API key secret](../docs/runbooks/create-resend-api-key.md) and the [JWT signing key secret](../docs/runbooks/create-jwt-signing-key.md). Run the commands from the repository root.
 
 ## Resources
 
