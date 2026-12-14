@@ -8,6 +8,7 @@ using NSubstitute;
 using Testcontainers.MsSql;
 using WelcomeMat.Modules.Identity.Persistence;
 using WelcomeMat.Modules.Notifications.Email;
+using WelcomeMat.Modules.Profiles.Persistence;
 
 namespace WelcomeMat.IntegrationTests.TestSupport;
 
@@ -21,8 +22,12 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         await _sqlServer.StartAsync();
 
         using var scope = Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
-        await context.Database.MigrateAsync();
+
+        var identityDbContext = scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
+        await identityDbContext.Database.MigrateAsync();
+
+        var profilesDbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
+        await profilesDbContext.Database.MigrateAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
