@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using WelcomeMat.Modules.Profiles.Features;
 using WelcomeMat.Modules.Profiles.Persistence;
 
 namespace WelcomeMat.Modules.Profiles;
@@ -24,6 +27,10 @@ public static class ProfilesModule
 
     public static IEndpointRouteBuilder MapProfilesModule(this IEndpointRouteBuilder app)
     {
+        var group = app.MapGroup("/profiles").WithTags("Profiles");
+
+        group.MapGetProfileEndpoint();
+
         return app;
     }
 }
