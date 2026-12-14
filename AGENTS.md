@@ -5,13 +5,14 @@ Humans: see [README.md](README.md).
 
 ## Project context
 
-Passwordless sign-in and onboarding with ASP.NET Core Identity, JWT and a Flutter client.
+Passwordless sign-in with ASP.NET Core Identity and JWT. Onboarding and a Flutter client are planned.
 
-| Path       | What             | Stack     |
-| ---------- | ---------------- | --------- |
-| `apps/api` | Backend API      | .NET      |
-| `infra`    | Infrastructure   | Terraform |
-| `docs/adr` | Decision records | Markdown  |
+| Path            | What              | Stack     |
+| --------------- | ----------------- | --------- |
+| `apps/api`      | Backend API       | .NET      |
+| `infra`         | Infrastructure    | Terraform |
+| `docs/adr`      | Decision records  | Markdown  |
+| `docs/runbooks` | Manual procedures | Markdown  |
 
 Shared Azure resources live in [grabreu/cloud](https://github.com/grabreu/cloud) and are only **read** here via `data` sources.
 
