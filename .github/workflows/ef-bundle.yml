@@ -10,6 +10,9 @@ on:
       startup-project:
         required: true
         type: string
+      context:
+        required: true
+        type: string
       artifact-name:
         required: true
         type: string
@@ -30,6 +33,7 @@ jobs:
     env:
       PROJECT: ${{ inputs.project }}
       STARTUP_PROJECT: ${{ inputs.startup-project }}
+      CONTEXT: ${{ inputs.context }}
 
     steps:
       - name: Checkout repository
@@ -53,6 +57,7 @@ jobs:
           dotnet ef migrations bundle \
             --project "$PROJECT" \
             --startup-project "$STARTUP_PROJECT" \
+            --context "$CONTEXT" \
             --configuration Release \
             --self-contained \
             --target-runtime linux-x64 \

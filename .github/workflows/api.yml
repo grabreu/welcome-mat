@@ -47,8 +47,8 @@ jobs:
       working-directory: apps/api
       image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
 
-  build-bundle:
-    name: Build bundle
+  build-identity-bundle:
+    name: Build Identity bundle
     if: github.ref == 'refs/heads/main'
     needs: build
 
@@ -57,18 +57,49 @@ jobs:
       working-directory: apps/api
       project: src/Modules/Identity/WelcomeMat.Modules.Identity
       startup-project: src/Api/WelcomeMat.Api
-      artifact-name: efbundle
+      context: AppIdentityDbContext
+      artifact-name: efbundle-identity
 
-  migrate-prd:
-    name: Migrate prd
-    needs: [push-image, build-bundle]
+  build-profiles-bundle:
+    name: Build Profiles bundle
+    if: github.ref == 'refs/heads/main'
+    needs: build
+
+    uses: ./.github/workflows/ef-bundle.yml
+    with:
+      working-directory: apps/api
+      project: src/Modules/Profiles/WelcomeMat.Modules.Profiles
+      startup-project: src/Api/WelcomeMat.Api
+      context: ProfilesDbContext
+      artifact-name: efbundle-profiles
+
+  migrate-identity-prd:
+    name: Migrate Identity prd
+    needs: [push-image, build-identity-bundle]
     permissions:
       id-token: write
 
     uses: ./.github/workflows/azuresql-migrate.yml
     with:
       environment: prd
-      artifact-name: efbundle
+      artifact-name: efbundle-identity
+      server: sql-grabreu-prd-brs.database.windows.net
+      database: sqldb-welcome-mat
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+  migrate-profiles-prd:
+    name: Migrate Profiles prd
+    needs: [build-profiles-bundle, migrate-identity-prd]
+    permissions:
+      id-token: write
+
+    uses: ./.github/workflows/azuresql-migrate.yml
+    with:
+      environment: prd
+      artifact-name: efbundle-profiles
       server: sql-grabreu-prd-brs.database.windows.net
       database: sqldb-welcome-mat
     secrets:
@@ -78,7 +109,7 @@ jobs:
 
   deploy-prd:
     name: Deploy prd
-    needs: [push-image, migrate-prd]
+    needs: [push-image, migrate-identity-prd, migrate-profiles-prd]
     permissions:
       id-token: write
 

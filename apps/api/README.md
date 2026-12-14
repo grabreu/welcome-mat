@@ -16,7 +16,8 @@ Then:
 
 ```bash
 docker compose up -d --wait
-dotnet ef database update -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+dotnet ef database update --context AppIdentityDbContext -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+dotnet ef database update --context ProfilesDbContext -p src/Modules/Profiles/WelcomeMat.Modules.Profiles -s src/Api/WelcomeMat.Api
 dotnet run --project src/Api/WelcomeMat.Api
 ```
 
@@ -31,7 +32,8 @@ dotnet test
 docker build --tag welcome-mat-api .
 
 # new migration
-dotnet ef migrations add <Name> -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+dotnet ef migrations add <Name> --context AppIdentityDbContext -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
+dotnet ef migrations add <Name> --context ProfilesDbContext -p src/Modules/Profiles/WelcomeMat.Modules.Profiles -s src/Api/WelcomeMat.Api
 
 # update packages without major bumps
 dotnet dotnet-outdated --version-lock Major --upgrade
