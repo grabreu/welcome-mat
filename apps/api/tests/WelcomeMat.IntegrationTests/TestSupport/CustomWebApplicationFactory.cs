@@ -28,7 +28,9 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:SqlServer", _sqlServer.GetConnectionString());
-        builder.UseSetting("Modules:Identity:RateLimits:EmailSending:PermitLimit", "1000");
+        builder.UseSetting("Modules:Identity:Jwt:SigningKey", "integration-tests-signing-key-not-a-secret");
+        builder.UseSetting("Modules:Identity:RateLimits:StartEmailSignIn:PermitLimit", "1000");
+        builder.UseSetting("Modules:Identity:RateLimits:CompleteEmailSignIn:PermitLimit", "1000");
 
         builder.ConfigureTestServices(services =>
         {

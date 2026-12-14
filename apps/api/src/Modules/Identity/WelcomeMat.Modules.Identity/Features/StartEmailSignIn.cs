@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using WelcomeMat.Modules.Identity.Contracts.Events;
 using WelcomeMat.Modules.Identity.Domain;
+using WelcomeMat.Modules.Identity.Services;
 
 namespace WelcomeMat.Modules.Identity.Features;
 
@@ -68,7 +69,7 @@ public static class StartEmailSignInEndpoint
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .AllowAnonymous()
-            .RequireRateLimiting(IdentityModule.EmailSendingRateLimitPolicy);
+            .RequireRateLimiting(IdentityModule.StartEmailSignInRateLimitPolicy);
     }
 
     private static ValueTask<IResult> HandleAsync(StartEmailSignInRequest request, ISender sender, CancellationToken cancellationToken)
@@ -79,12 +80,3 @@ public static class StartEmailSignInEndpoint
 }
 
 public record StartEmailSignInRequest(string Email);
-
-public static class IdentityResultExtensions
-{
-    public static ErrorList ToErrors(this IdentityResult identity)
-    {
-        var errors = identity.Errors.Select(error => Result.Invalid(error.Code, error.Description)).ToList();
-        return new ErrorList(errors.Count > 0 ? errors : [Result.Failure("Identity operation failed.")]);
-    }
-}

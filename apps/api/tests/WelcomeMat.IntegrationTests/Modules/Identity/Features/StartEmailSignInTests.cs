@@ -35,19 +35,19 @@ public class StartEmailSignInTests(CustomWebApplicationFactory factory) : Integr
         var email = $"{Guid.NewGuid()}@example.com";
         var startEmailSignInRequest = new StartEmailSignInRequest(email);
 
-        var startEmailSignInResponse1 = await _client.PostAsJsonAsync(
+        var firstStartEmailSignInResponse = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/start",
             startEmailSignInRequest,
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse1.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        firstStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        var startEmailSignInResponse2 = await _client.PostAsJsonAsync(
+        var secondStartEmailSignInResponse = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/start",
             startEmailSignInRequest,
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse2.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        secondStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         await _emailSender.Received(2).SendAsync(Arg.Is<EmailMessage>(m => m.To == email), Arg.Any<CancellationToken>());
     }
