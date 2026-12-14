@@ -14,8 +14,8 @@ public static class NotificationsModule
         services
             .AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.SectionName)
-            .ValidateDataAnnotations();
-        // TODO: add ValidateOnStart() once production has the e-mail settings.
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
