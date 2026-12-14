@@ -5,6 +5,8 @@
   </ItemGroup>
   
   <ItemGroup>
+    <PackageReference Include="Desfecho.AspNetCore" />
+    <PackageReference Include="Mediator.Abstractions" />
     <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
   </ItemGroup>
