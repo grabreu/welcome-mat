@@ -72,9 +72,7 @@ public static class CompleteEmailSignInEndpoint
             .Produces<TokenDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
-            .AllowAnonymous()
-            .RequireRateLimiting(IdentityModule.CompleteEmailSignInRateLimitPolicy);
+            .AllowAnonymous();
     }
 
     private static ValueTask<IResult> HandleAsync(CompleteEmailSignInRequest request, ISender sender, CancellationToken cancellationToken)
