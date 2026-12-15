@@ -64,6 +64,8 @@ public static class HostExtensions
         services.AddOpenApi(options =>
         {
             options.AddDocumentTransformer<DocumentInfoTransformer>();
+            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
         });
 
         return services;
