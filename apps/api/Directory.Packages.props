@@ -4,7 +4,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Desfecho.AspNetCore" Version="2.1.0" />
+    <PackageVersion Include="Desfecho.AspNetCore" Version="2.2.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="MailKit" Version="5.1.0" />
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />

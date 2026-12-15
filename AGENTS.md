@@ -5,7 +5,7 @@ Humans: see [README.md](README.md).
 
 ## Project context
 
-Passwordless sign-in with ASP.NET Core Identity and JWT. Onboarding and a Flutter client are planned.
+Passwordless sign-in and onboarding with ASP.NET Core Identity and JWT. A Flutter client is planned.
 
 | Path            | What              | Stack     |
 | --------------- | ----------------- | --------- |

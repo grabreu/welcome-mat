@@ -65,7 +65,7 @@ public static class StartEmailSignInEndpoint
             .WithName("StartEmailSignIn")
             .WithSummary("Start Email Sign-In")
             .WithDescription("Starts the email sign-in process by sending a sign-in code to the user's email address.")
-            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .AllowAnonymous()
@@ -75,7 +75,7 @@ public static class StartEmailSignInEndpoint
     private static ValueTask<IResult> HandleAsync(StartEmailSignInRequest request, ISender sender, CancellationToken cancellationToken)
     {
         var command = new StartEmailSignInCommand(request.Email);
-        return sender.Send(command, cancellationToken).ToNoContent();
+        return sender.Send(command, cancellationToken).ToAccepted();
     }
 }
 

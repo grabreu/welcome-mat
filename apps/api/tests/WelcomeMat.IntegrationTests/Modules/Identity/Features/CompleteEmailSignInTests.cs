@@ -25,7 +25,7 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 
@@ -68,7 +68,7 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
         var wrongCode = code == "000000" ? "111111" : "000000";
@@ -102,7 +102,7 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 

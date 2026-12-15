@@ -27,7 +27,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 
@@ -77,7 +77,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 
@@ -133,7 +133,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 
@@ -172,7 +172,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var code = _emailSender.SentCode();
 

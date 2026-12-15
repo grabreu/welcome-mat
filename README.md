@@ -4,7 +4,7 @@
 [![infra](https://github.com/grabreu/welcome-mat/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/welcome-mat/actions/workflows/infra.yml)
 [![License](https://img.shields.io/github/license/grabreu/welcome-mat)](LICENSE)
 
-Passwordless sign-in with ASP.NET Core Identity and JWT. Onboarding and a Flutter client are planned.
+Passwordless sign-in and onboarding with ASP.NET Core Identity and JWT. A Flutter client is planned.
 
 API: <https://api.welcome-mat.grabreu.dev>
 
