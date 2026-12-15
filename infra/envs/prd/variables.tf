@@ -13,3 +13,7 @@ variable "location" {
 variable "location_short" {
   type = string
 }
+
+variable "allowed_ip_ranges" {
+  type = list(string)
+}
