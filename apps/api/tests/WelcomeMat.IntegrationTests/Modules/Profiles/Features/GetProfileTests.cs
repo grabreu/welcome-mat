@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using WelcomeMat.IntegrationTests.TestSupport;
 using WelcomeMat.Modules.Identity.Features;
@@ -14,6 +17,7 @@ namespace WelcomeMat.IntegrationTests.Modules.Profiles.Features;
 public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
+    private readonly JsonSerializerOptions _jsonSerializerOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
     private readonly IEmailSender _emailSender = factory.Services.GetRequiredService<IEmailSender>();
 
     [Fact]
@@ -48,6 +52,7 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
         var completeOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             completeOnboardingRequest,
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
@@ -58,7 +63,7 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
 
         getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(TestContext.Current.CancellationToken);
+        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.IsOnboarded.ShouldBeTrue();
         profile.Email.ShouldBe(email);
@@ -83,6 +88,7 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
         var completeEmailSignInResponse = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest(email, code),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -99,7 +105,7 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
 
         getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(TestContext.Current.CancellationToken);
+        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.IsOnboarded.ShouldBeFalse();
         profile.Email.ShouldBe(email);

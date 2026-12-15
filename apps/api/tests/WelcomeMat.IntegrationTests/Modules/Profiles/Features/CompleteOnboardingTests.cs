@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using WelcomeMat.IntegrationTests.TestSupport;
 using WelcomeMat.Modules.Identity.Features;
@@ -15,6 +17,7 @@ namespace WelcomeMat.IntegrationTests.Modules.Profiles.Features;
 public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
+    private readonly JsonSerializerOptions _jsonSerializerOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
     private readonly IEmailSender _emailSender = factory.Services.GetRequiredService<IEmailSender>();
 
     [Fact]
@@ -49,6 +52,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var completeOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             completeOnboardingRequest,
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
@@ -59,7 +63,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
 
         getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(TestContext.Current.CancellationToken);
+        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.IsOnboarded.ShouldBeTrue();
         profile.Email.ShouldBe(email);
@@ -97,6 +101,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var completeOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest(" Gabriel ", Theme.Dark),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
@@ -107,7 +112,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
 
         getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(TestContext.Current.CancellationToken);
+        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.DisplayName.ShouldBe("Gabriel");
     }
@@ -118,6 +123,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var completeOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Gabriel", Theme.Dark),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -153,6 +159,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var completeOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest(string.Empty, Theme.Dark),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -192,6 +199,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var firstCompleteOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Gabriel", Theme.Dark),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         firstCompleteOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
@@ -199,6 +207,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var secondCompleteOnboardingResponse = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Gabriel", Theme.Dark),
+            _jsonSerializerOptions,
             TestContext.Current.CancellationToken);
 
         secondCompleteOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.Conflict);
