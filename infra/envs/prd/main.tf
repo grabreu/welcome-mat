@@ -86,6 +86,16 @@ resource "azurerm_container_app" "api" {
     external_enabled = true
     target_port      = 8080
 
+    dynamic "ip_security_restriction" {
+      for_each = var.allowed_ip_ranges
+
+      content {
+        name             = "allow-${replace(replace(ip_security_restriction.value, ".", "-"), "/", "-")}"
+        ip_address_range = ip_security_restriction.value
+        action           = "Allow"
+      }
+    }
+
     traffic_weight {
       latest_revision = true
       percentage      = 100
