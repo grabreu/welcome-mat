@@ -12,6 +12,7 @@ builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Services(services));
 
 builder.Services.AddProblemDetails();
+builder.Services.AddJsonDefaults();
 builder.Services.AddRateLimiting();
 builder.Services.AddJwtBearerAuthentication();
 builder.Services.AddHealthChecks();
