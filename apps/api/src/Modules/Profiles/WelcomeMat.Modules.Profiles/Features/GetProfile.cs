@@ -11,7 +11,7 @@ using WelcomeMat.Modules.Profiles.Persistence;
 
 namespace WelcomeMat.Modules.Profiles.Features;
 
-public record ProfileDto(string Email, string? DisplayName, bool IsOnboarded, Theme Theme);
+public record ProfileDto(bool IsOnboarded, string Email, string? DisplayName, Theme Theme);
 
 public record GetProfileQuery(Guid UserId, string Email) : IQuery<Result<ProfileDto>>;
 
@@ -25,10 +25,10 @@ public class GetProfileHandler(ProfilesDbContext dbContext) : IQueryHandler<GetP
 
         if (profile is null)
         {
-            return new ProfileDto(query.Email, null, false, Theme.System);
+            return new ProfileDto(false, query.Email, null, Theme.System);
         }
 
-        return new ProfileDto(query.Email, profile.DisplayName, true, profile.Theme);
+        return new ProfileDto(true, query.Email, profile.DisplayName, profile.Theme);
     }
 }
 
@@ -51,6 +51,7 @@ public static class GetProfileEndpoint
         var userId = Guid.Parse(user.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
         var email = user.FindFirstValue(JwtRegisteredClaimNames.Email)!;
 
-        return sender.Send(new GetProfileQuery(userId, email), cancellationToken).ToOk();
+        var query = new GetProfileQuery(userId, email);
+        return sender.Send(query, cancellationToken).ToOk();
     }
 }
