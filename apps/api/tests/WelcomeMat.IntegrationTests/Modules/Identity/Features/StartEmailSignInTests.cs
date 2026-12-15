@@ -24,7 +24,7 @@ public class StartEmailSignInTests(CustomWebApplicationFactory factory) : Integr
             new StartEmailSignInRequest(email),
             TestContext.Current.CancellationToken);
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         await _emailSender.Received(1).SendAsync(Arg.Is<EmailMessage>(m => m.To == email), Arg.Any<CancellationToken>());
     }
@@ -40,14 +40,14 @@ public class StartEmailSignInTests(CustomWebApplicationFactory factory) : Integr
             startEmailSignInRequest,
             TestContext.Current.CancellationToken);
 
-        firstStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        firstStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         var secondStartEmailSignInResponse = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/start",
             startEmailSignInRequest,
             TestContext.Current.CancellationToken);
 
-        secondStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        secondStartEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 
         await _emailSender.Received(2).SendAsync(Arg.Is<EmailMessage>(m => m.To == email), Arg.Any<CancellationToken>());
     }
