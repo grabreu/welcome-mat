@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -22,6 +23,8 @@ public static class ProfilesModule
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, ProfilesDbContext.Schema)
                 .EnableRetryOnFailure()));
 
+        services.AddScoped<IValidator<CompleteOnboardingCommand>, CompleteOnboardingValidator>();
+
         return builder;
     }
 
@@ -30,6 +33,7 @@ public static class ProfilesModule
         var group = app.MapGroup("/profiles").WithTags("Profiles");
 
         group.MapGetProfileEndpoint();
+        group.MapCompleteOnboardingEndpoint();
 
         return app;
     }
