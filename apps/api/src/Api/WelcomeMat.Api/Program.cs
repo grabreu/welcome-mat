@@ -13,7 +13,6 @@ builder.Services.AddSerilog((services, logger) => logger
 
 builder.Services.AddProblemDetails();
 builder.Services.AddJsonDefaults();
-builder.Services.AddRateLimiting();
 builder.Services.AddJwtBearerAuthentication();
 builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
@@ -34,7 +33,6 @@ var app = builder.Build();
 app.UseRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
