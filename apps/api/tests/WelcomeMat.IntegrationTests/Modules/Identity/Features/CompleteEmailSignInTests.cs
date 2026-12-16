@@ -1,58 +1,45 @@
 using System.Net;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using WelcomeMat.IntegrationTests.TestSupport;
-using WelcomeMat.Modules.Identity.Domain;
+using WelcomeMat.IntegrationTests.TestSupport.Drivers;
 using WelcomeMat.Modules.Identity.Features;
 using WelcomeMat.Modules.Identity.Services;
 
 namespace WelcomeMat.IntegrationTests.Modules.Identity.Features;
 
-public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
+[Collection(nameof(IntegrationCollectionFixture))]
+public class CompleteEmailSignInTests(CustomWebApplicationFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
+    private readonly IdentityDriver _identity = new(factory);
 
     [Fact]
     public async Task CompletingASignInReturnsAnAccessToken()
     {
         var email = $"{Guid.NewGuid()}@example.com";
 
-        var code = string.Empty;
-        var securityStamp = string.Empty;
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = new ApplicationUser
-            {
-                UserName = email,
-                Email = email
-            };
-            await userManager.CreateAsync(user);
-            code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose);
-            securityStamp = user.SecurityStamp;
-        }
+        await _identity.CreateUserAsync(email);
+        var code = await _identity.GenerateSignInCodeAsync(email);
+        var userBefore = await _identity.FindUserAsync(email);
+        userBefore.ShouldNotBeNull();
 
         var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest(email, code),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var token = await response.Content.ReadFromJsonAsync<TokenDto>(TestContext.Current.CancellationToken);
+        var token = await response.Content.ReadFromJsonAsync<TokenDto>(TestJson.DefaultOptions, TestContext.Current.CancellationToken);
         token.ShouldNotBeNull();
         token.AccessToken.ShouldNotBeNullOrWhiteSpace();
 
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = await userManager.FindByEmailAsync(email);
-            user.ShouldNotBeNull();
-            user.EmailConfirmed.ShouldBeTrue();
-            user.SecurityStamp.ShouldNotBe(securityStamp);
-        }
+        var userAfter = await _identity.FindUserAsync(email);
+        userAfter.ShouldNotBeNull();
+        userAfter.EmailConfirmed.ShouldBeTrue();
+        userAfter.SecurityStamp.ShouldNotBe(userBefore.SecurityStamp);
     }
 
     [Fact]
@@ -61,13 +48,14 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
         var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest("not-an-email", "123456"),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        var validationProblemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
-        validationProblemDetails.ShouldNotBeNull();
-        validationProblemDetails.Errors.ShouldContainKey("Email");
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestJson.DefaultOptions, TestContext.Current.CancellationToken);
+        problemDetails.ShouldNotBeNull();
+        problemDetails.Errors.ShouldContainKey("Email");
     }
 
     [Fact]
@@ -75,35 +63,21 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
     {
         var email = $"{Guid.NewGuid()}@example.com";
 
-        var code = string.Empty;
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = new ApplicationUser
-            {
-                UserName = email,
-                Email = email
-            };
-            await userManager.CreateAsync(user);
-            code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose);
-        }
-
+        await _identity.CreateUserAsync(email);
+        var code = await _identity.GenerateSignInCodeAsync(email);
         var wrongCode = code == "000000" ? "111111" : "000000";
 
-        var completeEmailSignInResponse = await _client.PostAsJsonAsync(
+        var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest(email, wrongCode),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
-        completeEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = await userManager.FindByEmailAsync(email);
-            user.ShouldNotBeNull();
-            user.AccessFailedCount.ShouldBe(1);
-        }
+        var user = await _identity.FindUserAsync(email);
+        user.ShouldNotBeNull();
+        user.AccessFailedCount.ShouldBe(1);
     }
 
     [Fact]
@@ -112,6 +86,7 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
         var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest($"{Guid.NewGuid()}@example.com", "123456"),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -122,24 +97,16 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
     {
         var email = $"{Guid.NewGuid()}@example.com";
 
-        var code = string.Empty;
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = new ApplicationUser
-            {
-                UserName = email,
-                Email = email
-            };
-            await userManager.CreateAsync(user);
-            code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose);
-            await userManager.UpdateSecurityStampAsync(user);
-        }
+        await _identity.CreateUserAsync(email);
+        var code = await _identity.GenerateSignInCodeAsync(email);
+        await _identity.InvalidateSignInCodesAsync(email);
 
         var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest(email, code),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
+
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
@@ -148,27 +115,14 @@ public class CompleteEmailSignInTests(CustomWebApplicationFactory factory) : Int
     {
         var email = $"{Guid.NewGuid()}@example.com";
 
-        var code = string.Empty;
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = new ApplicationUser
-            {
-                UserName = email,
-                Email = email
-            };
-            await userManager.CreateAsync(user);
-            code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose);
-
-            for (var attempt = 0; attempt < userManager.Options.Lockout.MaxFailedAccessAttempts; attempt++)
-            {
-                await userManager.AccessFailedAsync(user);
-            }
-        }
+        await _identity.CreateUserAsync(email);
+        var code = await _identity.GenerateSignInCodeAsync(email);
+        await _identity.LockOutAsync(email);
 
         var response = await _client.PostAsJsonAsync(
             "/identity/sign-in/email/complete",
             new CompleteEmailSignInRequest(email, code),
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);

@@ -33,17 +33,14 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:SqlServer", _sqlServer.GetConnectionString());
-        builder.UseSetting("Modules:Identity:Jwt:SigningKey", "integration-tests-signing-key-not-a-secret");
+        builder.UseSetting("Modules:Identity:Jwt:SigningKey", TestTokens.SigningKey);
+        builder.UseSetting("Modules:Identity:Jwt:Issuer", TestTokens.Issuer);
+        builder.UseSetting("Modules:Identity:Jwt:Audience", TestTokens.Audience);
 
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton(_emailSender));
         });
-    }
-
-    public async ValueTask ResetStateAsync()
-    {
-        _emailSender.ClearReceivedCalls();
     }
 
     public override async ValueTask DisposeAsync()

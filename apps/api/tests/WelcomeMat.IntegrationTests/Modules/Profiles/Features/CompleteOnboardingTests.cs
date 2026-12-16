@@ -1,46 +1,36 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Shouldly;
 using WelcomeMat.IntegrationTests.TestSupport;
-using WelcomeMat.Modules.Identity.Domain;
-using WelcomeMat.Modules.Identity.Services;
+using WelcomeMat.IntegrationTests.TestSupport.Drivers;
 using WelcomeMat.Modules.Profiles.Domain;
 using WelcomeMat.Modules.Profiles.Features;
-using WelcomeMat.Modules.Profiles.Persistence;
 
 namespace WelcomeMat.IntegrationTests.Modules.Profiles.Features;
 
-public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
+[Collection(nameof(IntegrationCollectionFixture))]
+public class CompleteOnboardingTests(CustomWebApplicationFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
-    private readonly JsonSerializerOptions _jsonSerializerOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
-    private readonly ITokenService _tokenService = factory.Services.GetRequiredService<ITokenService>();
+    private readonly ProfilesDriver _profiles = new(factory);
 
     [Fact]
     public async Task CompletingOnboardingSavesTheProfile()
     {
         var userId = Guid.NewGuid();
         var email = $"{userId}@example.com";
-
-        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        _client.DefaultRequestHeaders.Authorization = TestTokens.Bearer(userId, email);
 
         var response = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Gabriel", Theme.Dark),
-            _jsonSerializerOptions,
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
-        var profile = await dbContext.Profiles.SingleAsync(x => x.UserId == userId, TestContext.Current.CancellationToken);
+        var profile = await _profiles.FindProfileAsync(userId);
+        profile.ShouldNotBeNull();
         profile.DisplayName.ShouldBe("Gabriel");
         profile.Theme.ShouldBe(Theme.Dark);
     }
@@ -50,21 +40,18 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
     {
         var userId = Guid.NewGuid();
         var email = $"{userId}@example.com";
-
-        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        _client.DefaultRequestHeaders.Authorization = TestTokens.Bearer(userId, email);
 
         var response = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest(" Gabriel ", Theme.Dark),
-            _jsonSerializerOptions,
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
-        var profile = await dbContext.Profiles.SingleAsync(x => x.UserId == userId, TestContext.Current.CancellationToken);
+        var profile = await _profiles.FindProfileAsync(userId);
+        profile.ShouldNotBeNull();
         profile.DisplayName.ShouldBe("Gabriel");
     }
 
@@ -74,7 +61,7 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
         var response = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Gabriel", Theme.Dark),
-            _jsonSerializerOptions,
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -85,21 +72,19 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
     {
         var userId = Guid.NewGuid();
         var email = $"{userId}@example.com";
-
-        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        _client.DefaultRequestHeaders.Authorization = TestTokens.Bearer(userId, email);
 
         var response = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest(string.Empty, Theme.Dark),
-            _jsonSerializerOptions,
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        var validationProblemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
-        validationProblemDetails.ShouldNotBeNull();
-        validationProblemDetails.Errors.ShouldContainKey("DisplayName");
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestJson.DefaultOptions, TestContext.Current.CancellationToken);
+        problemDetails.ShouldNotBeNull();
+        problemDetails.Errors.ShouldContainKey("DisplayName");
     }
 
     [Fact]
@@ -107,31 +92,21 @@ public class CompleteOnboardingTests(CustomWebApplicationFactory factory) : Inte
     {
         var userId = Guid.NewGuid();
         var email = $"{userId}@example.com";
+        _client.DefaultRequestHeaders.Authorization = TestTokens.Bearer(userId, email);
 
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
-            dbContext.Profiles.Add(new Profile { UserId = userId, DisplayName = "Gabriel", Theme = Theme.Dark });
-            await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
-
-        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        await _profiles.CreateProfileAsync(userId, "Gabriel", Theme.Dark);
 
         var response = await _client.PostAsJsonAsync(
             "/profiles/me/onboarding",
             new CompleteOnboardingRequest("Maria", Theme.Light),
-            _jsonSerializerOptions,
+            TestJson.DefaultOptions,
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
-            var profile = await dbContext.Profiles.SingleAsync(x => x.UserId == userId, TestContext.Current.CancellationToken);
-            profile.DisplayName.ShouldBe("Gabriel");
-            profile.Theme.ShouldBe(Theme.Dark);
-        }
+        var profile = await _profiles.FindProfileAsync(userId);
+        profile.ShouldNotBeNull();
+        profile.DisplayName.ShouldBe("Gabriel");
+        profile.Theme.ShouldBe(Theme.Dark);
     }
 }

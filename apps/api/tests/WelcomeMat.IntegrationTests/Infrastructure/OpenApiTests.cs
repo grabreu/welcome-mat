@@ -4,7 +4,8 @@ using WelcomeMat.IntegrationTests.TestSupport;
 
 namespace WelcomeMat.IntegrationTests.Infrastructure;
 
-public class OpenApiTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
+[Collection(nameof(IntegrationCollectionFixture))]
+public class OpenApiTests(CustomWebApplicationFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
 
