@@ -36,7 +36,7 @@ public static class IdentityModule
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddScoped<ITokenService, TokenService>();
+        services.AddSingleton<ITokenService, TokenService>();
 
         services.AddScoped<IValidator<StartEmailSignInCommand>, StartEmailSignInValidator>();
         services.AddScoped<IValidator<CompleteEmailSignInCommand>, CompleteEmailSignInValidator>();
