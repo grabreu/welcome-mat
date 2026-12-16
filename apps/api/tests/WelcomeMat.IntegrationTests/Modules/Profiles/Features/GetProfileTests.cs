@@ -6,11 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Shouldly;
 using WelcomeMat.IntegrationTests.TestSupport;
-using WelcomeMat.Modules.Identity.Features;
+using WelcomeMat.Modules.Identity.Domain;
 using WelcomeMat.Modules.Identity.Services;
-using WelcomeMat.Modules.Notifications.Email;
 using WelcomeMat.Modules.Profiles.Domain;
 using WelcomeMat.Modules.Profiles.Features;
+using WelcomeMat.Modules.Profiles.Persistence;
 
 namespace WelcomeMat.IntegrationTests.Modules.Profiles.Features;
 
@@ -18,94 +18,54 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
 {
     private readonly HttpClient _client = factory.CreateClient();
     private readonly JsonSerializerOptions _jsonSerializerOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
-    private readonly IEmailSender _emailSender = factory.Services.GetRequiredService<IEmailSender>();
+    private readonly ITokenService _tokenService = factory.Services.GetRequiredService<ITokenService>();
 
     [Fact]
     public async Task GettingAProfileReturnsItsDetails()
     {
-        var email = $"{Guid.NewGuid()}@example.com";
+        var userId = Guid.NewGuid();
+        var email = $"{userId}@example.com";
 
-        var startEmailSignInResponse = await _client.PostAsJsonAsync(
-            "/identity/sign-in/email/start",
-            new StartEmailSignInRequest(email),
-            TestContext.Current.CancellationToken);
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>();
+            dbContext.Profiles.Add(new Profile { UserId = userId, DisplayName = "Gabriel", Theme = Theme.Dark });
+            await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
 
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
-
-        var code = _emailSender.SentCode();
-
-        var completeEmailSignInResponse = await _client.PostAsJsonAsync(
-            "/identity/sign-in/email/complete",
-            new CompleteEmailSignInRequest(email, code),
-            TestContext.Current.CancellationToken);
-
-        completeEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
-
-        var token = await completeEmailSignInResponse.Content.ReadFromJsonAsync<TokenDto>(TestContext.Current.CancellationToken);
-        token.ShouldNotBeNull();
-        token.AccessToken.ShouldNotBeNullOrWhiteSpace();
-
+        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
 
-        var completeOnboardingRequest = new CompleteOnboardingRequest("Gabriel", Theme.Dark);
-
-        var completeOnboardingResponse = await _client.PostAsJsonAsync(
-            "/profiles/me/onboarding",
-            completeOnboardingRequest,
-            _jsonSerializerOptions,
-            TestContext.Current.CancellationToken);
-
-        completeOnboardingResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-
-        var getProfileResponse = await _client.GetAsync(
+        var response = await _client.GetAsync(
             "/profiles/me",
             TestContext.Current.CancellationToken);
 
-        getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
+        var profile = await response.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.IsOnboarded.ShouldBeTrue();
         profile.Email.ShouldBe(email);
-        profile.DisplayName.ShouldBe(completeOnboardingRequest.DisplayName);
-        profile.Theme.ShouldBe(completeOnboardingRequest.Theme);
+        profile.DisplayName.ShouldBe("Gabriel");
+        profile.Theme.ShouldBe(Theme.Dark);
     }
 
     [Fact]
     public async Task GettingAProfileBeforeOnboardingReturnsItAsNotOnboarded()
     {
-        var email = $"{Guid.NewGuid()}@example.com";
+        var userId = Guid.NewGuid();
+        var email = $"{userId}@example.com";
 
-        var startEmailSignInResponse = await _client.PostAsJsonAsync(
-            "/identity/sign-in/email/start",
-            new StartEmailSignInRequest(email),
-            TestContext.Current.CancellationToken);
-
-        startEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.Accepted);
-
-        var code = _emailSender.SentCode();
-
-        var completeEmailSignInResponse = await _client.PostAsJsonAsync(
-            "/identity/sign-in/email/complete",
-            new CompleteEmailSignInRequest(email, code),
-            _jsonSerializerOptions,
-            TestContext.Current.CancellationToken);
-
-        completeEmailSignInResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
-
-        var token = await completeEmailSignInResponse.Content.ReadFromJsonAsync<TokenDto>(TestContext.Current.CancellationToken);
-        token.ShouldNotBeNull();
-        token.AccessToken.ShouldNotBeNullOrWhiteSpace();
-
+        var token = _tokenService.GenerateToken(new ApplicationUser { Id = userId, Email = email });
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
 
-        var getProfileResponse = await _client.GetAsync(
+        var response = await _client.GetAsync(
             "/profiles/me",
             TestContext.Current.CancellationToken);
 
-        getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var profile = await getProfileResponse.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
+        var profile = await response.Content.ReadFromJsonAsync<ProfileDto>(_jsonSerializerOptions, TestContext.Current.CancellationToken);
         profile.ShouldNotBeNull();
         profile.IsOnboarded.ShouldBeFalse();
         profile.Email.ShouldBe(email);
@@ -116,10 +76,10 @@ public class GetProfileTests(CustomWebApplicationFactory factory) : IntegrationT
     [Fact]
     public async Task GettingAProfileWithoutATokenIsRejected()
     {
-        var getProfileResponse = await _client.GetAsync(
+        var response = await _client.GetAsync(
             "/profiles/me",
             TestContext.Current.CancellationToken);
 
-        getProfileResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 }
