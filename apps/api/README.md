@@ -4,39 +4,43 @@ Requires the .NET 11 SDK and Docker. Run the commands from `apps/api`.
 
 ## Run
 
-Once: copy `.env.example` to `.env`, set the password, and store the connection string with it, along with a JWT signing key:
+Once, after setting the password in `.env` (from `.env.example`):
 
-```bash
-dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=127.0.0.1;Database=WelcomeMat;User Id=sa;Password=<password>;TrustServerCertificate=True" -p src/Api/WelcomeMat.Api
-dotnet user-secrets set "Modules:Identity:Jwt:SigningKey" "<random string, 32+ characters>" -p src/Api/WelcomeMat.Api
+```powershell
 dotnet tool restore
+dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=127.0.0.1;Database=WelcomeMat;User Id=sa;Password=$(Read-Host 'Password set in .env');TrustServerCertificate=True" -p src/WelcomeMat.Api
+$bytes = New-Object byte[] 64; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+dotnet user-secrets set "Jwt:SigningKey" ([Convert]::ToBase64String($bytes)) -p src/WelcomeMat.Api
 ```
 
 Then:
 
-```bash
+```powershell
 docker compose up -d --wait
-dotnet ef database update --context AppIdentityDbContext -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
-dotnet ef database update --context ProfilesDbContext -p src/Modules/Profiles/WelcomeMat.Modules.Profiles -s src/Api/WelcomeMat.Api
-dotnet run --project src/Api/WelcomeMat.Api
+dotnet ef database update -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
+dotnet ef database update -c EmailDbContext -p src/WelcomeMat.Email -s src/WelcomeMat.Api
+dotnet run --project src/WelcomeMat.Api
 ```
+
+The sign-in request returns `503` when the e-mail cannot be sent, including past the limit of 50 e-mails per UTC day (`Email:DailyLimit`).
 
 API reference: <http://localhost:5105>. E-mails sent locally: <http://localhost:8025>.
 
 ## Commands
 
-```bash
+```powershell
 # checks
 dotnet format --verify-no-changes
+dotnet build
 dotnet test
-docker build --tag welcome-mat-api .
+docker build -t welcome-mat-api .
 
 # new migration
-dotnet ef migrations add <Name> --context AppIdentityDbContext -p src/Modules/Identity/WelcomeMat.Modules.Identity -s src/Api/WelcomeMat.Api
-dotnet ef migrations add <Name> --context ProfilesDbContext -p src/Modules/Profiles/WelcomeMat.Modules.Profiles -s src/Api/WelcomeMat.Api
+dotnet ef migrations add (Read-Host "Migration name") -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
+dotnet ef migrations add (Read-Host "Migration name") -c EmailDbContext -p src/WelcomeMat.Email -s src/WelcomeMat.Api
 
 # update packages without major bumps
-dotnet dotnet-outdated --version-lock Major --upgrade
+dotnet outdated -u -vl Major
 ```
 
 ## Deploy

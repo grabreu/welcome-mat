@@ -123,27 +123,12 @@ resource "azurerm_container_app" "api" {
       }
 
       env {
-        name        = "Modules__Identity__Jwt__SigningKey"
+        name        = "Jwt__SigningKey"
         secret_name = "jwt-signing-key"
       }
 
       env {
-        name  = "Modules__Notifications__Email__Host"
-        value = "smtp.resend.com"
-      }
-
-      env {
-        name  = "Modules__Notifications__Email__FromAddress"
-        value = "${var.workload}@mail.grabreu.dev"
-      }
-
-      env {
-        name  = "Modules__Notifications__Email__Username"
-        value = "resend"
-      }
-
-      env {
-        name        = "Modules__Notifications__Email__Password"
+        name        = "Email__Password"
         secret_name = "resend-api-key"
       }
 
