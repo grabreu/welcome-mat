@@ -17,8 +17,8 @@ Then:
 
 ```powershell
 docker compose up -d --wait
-dotnet ef database update -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
 dotnet ef database update -c EmailDbContext -p src/WelcomeMat.Email -s src/WelcomeMat.Api
+dotnet ef database update -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
 dotnet run --project src/WelcomeMat.Api
 ```
 
@@ -36,8 +36,8 @@ dotnet test
 docker build -t welcome-mat-api .
 
 # new migration
-dotnet ef migrations add (Read-Host "Migration name") -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
 dotnet ef migrations add (Read-Host "Migration name") -c EmailDbContext -p src/WelcomeMat.Email -s src/WelcomeMat.Api
+dotnet ef migrations add (Read-Host "Migration name") -c UsersDbContext -p src/WelcomeMat.Users -s src/WelcomeMat.Api
 
 # update packages without major bumps
 dotnet outdated -u -vl Major
