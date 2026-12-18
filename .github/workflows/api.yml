@@ -6,8 +6,6 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
-      - ".github/workflows/ef-bundle.yml"
-      - ".github/workflows/azuresql-migrate.yml"
   push:
     branches:
       - main
@@ -15,8 +13,6 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
-      - ".github/workflows/ef-bundle.yml"
-      - ".github/workflows/azuresql-migrate.yml"
   workflow_dispatch:
 
 permissions:
@@ -47,25 +43,12 @@ jobs:
       working-directory: apps/api
       image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
 
-  build-users-bundle:
-    name: Build Users bundle
-    if: github.ref == 'refs/heads/main'
-    needs: build
-
-    uses: ./.github/workflows/ef-bundle.yml
-    with:
-      working-directory: apps/api
-      project: src/WelcomeMat.Users
-      startup-project: src/WelcomeMat.Api
-      context: UsersDbContext
-      artifact-name: efbundle-users
-
   build-email-bundle:
     name: Build Email bundle
     if: github.ref == 'refs/heads/main'
     needs: build
 
-    uses: ./.github/workflows/ef-bundle.yml
+    uses: grabreu/workflows/.github/workflows/ef-bundle.yml@0ce23083a8f652b385c0ff57867bfc94c6fce2f6
     with:
       working-directory: apps/api
       project: src/WelcomeMat.Email
@@ -73,16 +56,29 @@ jobs:
       context: EmailDbContext
       artifact-name: efbundle-email
 
-  migrate-users-prd:
-    name: Migrate Users prd
-    needs: [push-image, build-users-bundle]
+  build-users-bundle:
+    name: Build Users bundle
+    if: github.ref == 'refs/heads/main'
+    needs: build
+
+    uses: grabreu/workflows/.github/workflows/ef-bundle.yml@0ce23083a8f652b385c0ff57867bfc94c6fce2f6
+    with:
+      working-directory: apps/api
+      project: src/WelcomeMat.Users
+      startup-project: src/WelcomeMat.Api
+      context: UsersDbContext
+      artifact-name: efbundle-users
+
+  migrate-email-prd:
+    name: Migrate Email prd
+    needs: [push-image, build-email-bundle]
     permissions:
       id-token: write
 
-    uses: ./.github/workflows/azuresql-migrate.yml
+    uses: grabreu/workflows/.github/workflows/azuresql-migrate.yml@0ce23083a8f652b385c0ff57867bfc94c6fce2f6
     with:
       environment: prd
-      artifact-name: efbundle-users
+      artifact-name: efbundle-email
       server: sql-grabreu-prd-brs.database.windows.net
       database: sqldb-welcome-mat
     secrets:
@@ -90,16 +86,16 @@ jobs:
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-  migrate-email-prd:
-    name: Migrate Email prd
-    needs: [build-email-bundle, migrate-users-prd]
+  migrate-users-prd:
+    name: Migrate Users prd
+    needs: [build-users-bundle, migrate-email-prd]
     permissions:
       id-token: write
 
-    uses: ./.github/workflows/azuresql-migrate.yml
+    uses: grabreu/workflows/.github/workflows/azuresql-migrate.yml@0ce23083a8f652b385c0ff57867bfc94c6fce2f6
     with:
       environment: prd
-      artifact-name: efbundle-email
+      artifact-name: efbundle-users
       server: sql-grabreu-prd-brs.database.windows.net
       database: sqldb-welcome-mat
     secrets:
@@ -109,7 +105,7 @@ jobs:
 
   deploy-prd:
     name: Deploy prd
-    needs: [push-image, migrate-users-prd, migrate-email-prd]
+    needs: [push-image, migrate-email-prd, migrate-users-prd]
     permissions:
       id-token: write
 
