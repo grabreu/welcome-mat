@@ -47,42 +47,42 @@ jobs:
       working-directory: apps/api
       image: ghcr.io/grabreu/welcome-mat-api:${{ github.sha }}
 
-  build-identity-bundle:
-    name: Build Identity bundle
+  build-users-bundle:
+    name: Build Users bundle
     if: github.ref == 'refs/heads/main'
     needs: build
 
     uses: ./.github/workflows/ef-bundle.yml
     with:
       working-directory: apps/api
-      project: src/Modules/Identity/WelcomeMat.Modules.Identity
-      startup-project: src/Api/WelcomeMat.Api
-      context: AppIdentityDbContext
-      artifact-name: efbundle-identity
+      project: src/WelcomeMat.Users
+      startup-project: src/WelcomeMat.Api
+      context: UsersDbContext
+      artifact-name: efbundle-users
 
-  build-profiles-bundle:
-    name: Build Profiles bundle
+  build-email-bundle:
+    name: Build Email bundle
     if: github.ref == 'refs/heads/main'
     needs: build
 
     uses: ./.github/workflows/ef-bundle.yml
     with:
       working-directory: apps/api
-      project: src/Modules/Profiles/WelcomeMat.Modules.Profiles
-      startup-project: src/Api/WelcomeMat.Api
-      context: ProfilesDbContext
-      artifact-name: efbundle-profiles
+      project: src/WelcomeMat.Email
+      startup-project: src/WelcomeMat.Api
+      context: EmailDbContext
+      artifact-name: efbundle-email
 
-  migrate-identity-prd:
-    name: Migrate Identity prd
-    needs: [push-image, build-identity-bundle]
+  migrate-users-prd:
+    name: Migrate Users prd
+    needs: [push-image, build-users-bundle]
     permissions:
       id-token: write
 
     uses: ./.github/workflows/azuresql-migrate.yml
     with:
       environment: prd
-      artifact-name: efbundle-identity
+      artifact-name: efbundle-users
       server: sql-grabreu-prd-brs.database.windows.net
       database: sqldb-welcome-mat
     secrets:
@@ -90,16 +90,16 @@ jobs:
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-  migrate-profiles-prd:
-    name: Migrate Profiles prd
-    needs: [build-profiles-bundle, migrate-identity-prd]
+  migrate-email-prd:
+    name: Migrate Email prd
+    needs: [build-email-bundle, migrate-users-prd]
     permissions:
       id-token: write
 
     uses: ./.github/workflows/azuresql-migrate.yml
     with:
       environment: prd
-      artifact-name: efbundle-profiles
+      artifact-name: efbundle-email
       server: sql-grabreu-prd-brs.database.windows.net
       database: sqldb-welcome-mat
     secrets:
@@ -109,7 +109,7 @@ jobs:
 
   deploy-prd:
     name: Deploy prd
-    needs: [push-image, migrate-identity-prd, migrate-profiles-prd]
+    needs: [push-image, migrate-users-prd, migrate-email-prd]
     permissions:
       id-token: write
 

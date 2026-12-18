@@ -1,8 +1,6 @@
 # infra
 
-Infrastructure for welcome-mat. It runs on the shared environment from [cloud](https://github.com/grabreu/cloud).
-
-Requires Terraform `~> 1.17`, the Azure CLI, access to the [state storage](https://github.com/grabreu/cloud/blob/main/docs/runbooks/create-state-storage.md), a Cloudflare token and the Resend API key and JWT signing key secrets (see [setup](../docs/runbooks/setup.md)). Run the commands from the repository root.
+Requires Terraform `~> 1.17`, the Azure CLI, access to the Terraform state storage and a Cloudflare token. Run the commands from the repository root.
 
 ## Run
 
@@ -24,7 +22,7 @@ terraform -chdir=infra/envs/prd apply
 
 ## Commands
 
-```bash
+```powershell
 # checks
 terraform fmt -check -recursive infra
 terraform -chdir=infra/envs/prd init -backend=false

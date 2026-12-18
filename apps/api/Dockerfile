@@ -2,17 +2,15 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY src/Api/WelcomeMat.Api/WelcomeMat.Api.csproj src/Api/WelcomeMat.Api/
-COPY src/Modules/Identity/WelcomeMat.Modules.Identity/WelcomeMat.Modules.Identity.csproj src/Modules/Identity/WelcomeMat.Modules.Identity/
-COPY src/Modules/Identity/WelcomeMat.Modules.Identity.Contracts/WelcomeMat.Modules.Identity.Contracts.csproj src/Modules/Identity/WelcomeMat.Modules.Identity.Contracts/
-COPY src/Modules/Notifications/WelcomeMat.Modules.Notifications/WelcomeMat.Modules.Notifications.csproj src/Modules/Notifications/WelcomeMat.Modules.Notifications/
-COPY src/Modules/Profiles/WelcomeMat.Modules.Profiles/WelcomeMat.Modules.Profiles.csproj src/Modules/Profiles/WelcomeMat.Modules.Profiles/
-COPY src/Modules/Profiles/WelcomeMat.Modules.Profiles.Contracts/WelcomeMat.Modules.Profiles.Contracts.csproj src/Modules/Profiles/WelcomeMat.Modules.Profiles.Contracts/
-RUN dotnet restore src/Api/WelcomeMat.Api
+COPY src/WelcomeMat.Api/WelcomeMat.Api.csproj src/WelcomeMat.Api/
+COPY src/WelcomeMat.Email/WelcomeMat.Email.csproj src/WelcomeMat.Email/
+COPY src/WelcomeMat.Users/WelcomeMat.Users.csproj src/WelcomeMat.Users/
+COPY src/WelcomeMat.Users.Contracts/WelcomeMat.Users.Contracts.csproj src/WelcomeMat.Users.Contracts/
+RUN dotnet restore src/WelcomeMat.Api
 
 COPY .editorconfig ./
 COPY src/ src/
-RUN dotnet publish src/Api/WelcomeMat.Api --configuration Release --no-restore --output /app
+RUN dotnet publish src/WelcomeMat.Api --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app

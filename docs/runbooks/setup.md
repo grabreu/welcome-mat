@@ -13,7 +13,7 @@ Once, to take the project from nothing to a deployable API. Follow the steps in 
    - `DNS: Edit`
    - `Zone: Read`
 
-2. In Resend, under **API Keys**, create a key named `welcome-mat` with **Sending access**, restricted to `mail.grabreu.dev`, whose DNS records live in [cloud](https://github.com/grabreu/cloud). Store it in the shared Key Vault:
+2. In Resend, under **API Keys**, create a key named `welcome-mat` with **Sending access**, restricted to `notify.grabreu.dev`, whose DNS records live in [cloud](https://github.com/grabreu/cloud). Store it in the shared Key Vault:
 
    ```powershell
    az keyvault secret set --vault-name kv-grabreu-prd-brs --name welcome-mat-resend-api-key --value (Read-Host "Resend API key") --output none
