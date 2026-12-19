@@ -6,6 +6,7 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/dotnet-build-sonar.yml"
   push:
     branches:
       - main
@@ -13,6 +14,7 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
+      - ".github/workflows/dotnet-build-sonar.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,9 +28,13 @@ jobs:
   build:
     name: Build
 
-    uses: grabreu/workflows/.github/workflows/dotnet-build.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    uses: ./.github/workflows/dotnet-build-sonar.yml
     with:
       working-directory: apps/api
+      organization: grabreu
+      project-key: grabreu_welcome-mat_api
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   push-image:
     name: Push image
