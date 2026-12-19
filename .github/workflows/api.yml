@@ -6,7 +6,6 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
-      - ".github/workflows/dotnet-build-sonar.yml"
   push:
     branches:
       - main
@@ -14,7 +13,6 @@ on:
       - "apps/api/**"
       - "!apps/api/**/*.md"
       - ".github/workflows/api.yml"
-      - ".github/workflows/dotnet-build-sonar.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +26,7 @@ jobs:
   build:
     name: Build
 
-    uses: ./.github/workflows/dotnet-build-sonar.yml
+    uses: grabreu/workflows/.github/workflows/dotnet-build-sonar.yml@3bed9a375029af98c0ce89eee591a429dfbde30b
     with:
       working-directory: apps/api
       organization: grabreu
