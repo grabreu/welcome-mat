@@ -2,7 +2,7 @@
 
 > **Status:** tested on 2026-12-11 to 2026-12-14
 
-Once, to take the project from nothing to a deployable API. Follow the steps in order. Terraform does not create the secret values, the database users, the certificate binding, the deploy secrets or the SonarQube Cloud project.
+Once, to take the project from nothing to a deployable API. Follow the steps in order.
 
 ## Steps
 
@@ -77,16 +77,3 @@ Terraform cannot bind the managed certificate to the custom domain ([provider is
    gh secret set AZURE_TENANT_ID --env prd --body (az account show --query tenantId --output tsv)
    gh secret set AZURE_SUBSCRIPTION_ID --env prd --body (az account show --query id --output tsv)
    ```
-
-### SonarQube Cloud
-
-The API build sends its analysis there and fails without the token.
-
-10. In [SonarQube Cloud](https://sonarcloud.io), in the `grabreu` organization, create the project from the repository as a monorepo, with the key `grabreu_welcome-mat_api`. Under **Administration**, **Analysis Method**, turn **Automatic Analysis** off.
-
-11. Under **My Account**, **Security**, generate a token, then set it in the repository for GitHub Actions and for Dependabot (each command asks for the value):
-
-    ```powershell
-    gh secret set SONAR_TOKEN -R grabreu/welcome-mat
-    gh secret set SONAR_TOKEN -R grabreu/welcome-mat -a dependabot
-    ```
