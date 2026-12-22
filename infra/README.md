@@ -1,4 +1,4 @@
-# infra
+# Infra
 
 Requires Terraform `~> 1.17`, the Azure CLI, access to the Terraform state storage and a Cloudflare token. Run the commands from the repository root.
 
