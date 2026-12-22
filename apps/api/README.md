@@ -1,4 +1,4 @@
-# api
+# API
 
 Requires the .NET 11 SDK and Docker. Run the commands from `apps/api`.
 
