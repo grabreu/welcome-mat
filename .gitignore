@@ -18,6 +18,31 @@ obj/
 *.user
 TestResults/
 
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+app.*.symbols
+app.*.map.json
+**/ios/Flutter/.last_build_id
+
+# Android
+.gradle/
+.cxx/
+captures/
+local.properties
+GeneratedPluginRegistrant.java
+gradle-wrapper.jar
+gradlew
+gradlew.bat
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+
 # Terraform
 .terraform/
 *.tfstate
@@ -31,6 +56,9 @@ crash.log
 !.env.example
 *.pem
 *.pfx
+key.properties
+*.keystore
+*.jks
 
 # AI agents (local only)
 .claude/settings.local.json
