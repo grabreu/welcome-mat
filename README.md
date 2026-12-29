@@ -4,7 +4,7 @@
 [![Infra Pipeline](https://github.com/grabreu/welcome-mat/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/welcome-mat/actions/workflows/infra.yml)
 [![License](https://img.shields.io/github/license/grabreu/welcome-mat)](LICENSE)
 
-Passwordless sign-in and onboarding with ASP.NET Core Identity and JWT. A Flutter client is in progress.
+Passwordless sign-in and onboarding with ASP.NET Core Identity and JWT. A Flutter client is planned.
 
 API: <https://api.welcome-mat.grabreu.dev>
 
@@ -23,11 +23,10 @@ flowchart LR
   ci -->|OIDC| api
 ```
 
-| Component | Stack     | Path                         |
-| --------- | --------- | ---------------------------- |
-| API       | .NET      | [`apps/api`](apps/api)       |
-| Mobile    | Flutter   | [`apps/mobile`](apps/mobile) |
-| Infra     | Terraform | [`infra`](infra)             |
+| Component | Stack     | Path                   |
+| --------- | --------- | ---------------------- |
+| API       | .NET      | [`apps/api`](apps/api) |
+| Infra     | Terraform | [`infra`](infra)       |
 
 ## License
 
