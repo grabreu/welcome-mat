@@ -1,8 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:welcome_mat/features/home/home_screen.dart';
 import 'package:welcome_mat/features/onboarding/onboarding_screen.dart';
 import 'package:welcome_mat/features/sign_in/complete_email_sign_in_screen.dart';
+import 'package:welcome_mat/features/sign_in/sign_in_repository.dart';
+import 'package:welcome_mat/features/sign_in/start_email_sign_in_cubit.dart';
 import 'package:welcome_mat/features/sign_in/start_email_sign_in_screen.dart';
 import 'package:welcome_mat/features/welcome/welcome_screen.dart';
 
@@ -29,7 +32,11 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/sign-in',
-      builder: (context, state) => const StartEmailSignInScreen(),
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            StartEmailSignInCubit(context.read<SignInRepository>()),
+        child: const StartEmailSignInScreen(),
+      ),
       routes: [
         GoRoute(
           path: 'code',
