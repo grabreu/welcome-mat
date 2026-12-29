@@ -1,17 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:welcome_mat/router.dart';
 
 void main() {
-  runApp(const WelcomeMatApp());
+  runApp(const App());
 }
 
-class WelcomeMatApp extends StatelessWidget {
-  const WelcomeMatApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'Welcome Mat',
-      home: Scaffold(body: Center(child: Text('Welcome Mat'))),
-    );
+    return MaterialApp.router(title: 'Welcome Mat', routerConfig: router);
   }
 }
